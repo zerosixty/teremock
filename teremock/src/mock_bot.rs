@@ -128,8 +128,6 @@ where
         T: IntoUpdate,
         Err: Debug,
     {
-        let _ = pretty_env_logger::try_init();
-
         let token = "1234567890:QWERTYUIOPASDFGHJKLZXCVBNMQWERTYUIO";
         let bot = Bot::new(token);
         let current_update_id = AtomicI32::new(42);
@@ -177,8 +175,6 @@ where
         T: IntoUpdate,
         Err: Debug,
     {
-        let _ = pretty_env_logger::try_init();
-
         let token = "1234567890:QWERTYUIOPASDFGHJKLZXCVBNMQWERTYUIO";
         let bot = Bot::new(token);
         let current_update_id = AtomicI32::new(42);

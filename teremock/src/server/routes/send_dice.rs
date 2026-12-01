@@ -5,7 +5,7 @@ use serde::Deserialize;
 use teloxide::types::{BusinessConnectionId, DiceEmoji, ReplyMarkup, ReplyParameters};
 
 use super::{
-    common::{lock_state, setup_reply_to_message, RouteResult},
+    common::{lock_state, next_random, setup_reply_to_message, RouteResult},
     make_telegram_result, BodyChatId,
 };
 use crate::{server::SentMessageDice, state::State, MockMessageDice};
@@ -37,7 +37,7 @@ pub async fn send_dice(
     let mut message = MockMessageDice::new().chat(chat);
     message.emoji = body.emoji.unwrap_or(MockMessageDice::EMOJI);
     // Random from 1 to 5 because it fits all the emoji
-    message.value = (1 + rand::random::<u8>() % 5) as u8;
+    message.value = (1 + next_random() % 5) as u8;
 
     let last_id = lock.messages.max_message_id();
     let message = lock.messages.add_message(message.id(last_id + 1).build());

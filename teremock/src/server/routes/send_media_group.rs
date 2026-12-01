@@ -2,7 +2,6 @@ use std::{collections::HashMap, sync::Mutex};
 
 use actix_multipart::Multipart;
 use actix_web::web;
-use rand::distr::{Alphanumeric, SampleString};
 use serde::Deserialize;
 use serde_json::Value;
 use teloxide::types::{
@@ -46,7 +45,7 @@ pub async fn send_media_group(
     // All of messages in the media group are replying to the same message
     let reply_to_message = setup_reply_to_message(&lock, body.reply_parameters.as_ref())?;
 
-    let media_group_id = MediaGroupId(Alphanumeric.sample_string(&mut rand::rng(), 16));
+    let media_group_id = MediaGroupId(super::common::random_alphanumeric(16));
 
     let mut messages: Vec<Message> = vec![];
 
@@ -212,20 +211,19 @@ impl SendMediaGroupBody {
         let mut media: Vec<MediaGroupInputMedia> = vec![];
         for raw_media_item in raw_media.iter() {
             let raw_media_string = raw_media_item.get("media").unwrap().as_str().unwrap();
-            let file_name;
-            let file_data;
-            if raw_media_string.starts_with("attach://") {
-                let raw_name = raw_media_string.strip_prefix("attach://").unwrap();
-                let attachment = attachments
-                    .values()
-                    .find(|a| a.raw_name == raw_name)
-                    .expect("No attachment was found!");
-                file_name = Some(attachment.file_name.clone());
-                file_data = attachment.file_data.clone();
-            } else {
-                file_name = None;
-                file_data = raw_media_item.get("media").unwrap().to_string();
-            }
+            let (file_name, file_data) =
+                if let Some(raw_name) = raw_media_string.strip_prefix("attach://") {
+                    let attachment = attachments
+                        .values()
+                        .find(|a| a.raw_name == raw_name)
+                        .expect("No attachment was found!");
+                    (
+                        Some(attachment.file_name.clone()),
+                        attachment.file_data.clone(),
+                    )
+                } else {
+                    (None, raw_media_item.get("media").unwrap().to_string())
+                };
 
             let media_type = raw_media_item.get("type").unwrap();
             let caption = raw_media_item

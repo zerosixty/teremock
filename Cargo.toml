@@ -4,7 +4,7 @@ resolver = "2"
 
 [workspace.package]
 # MSRV
-rust-version = "1.83"
+rust-version = "1.89"
 edition = "2021"
 
 license = "MIT"

@@ -6,7 +6,7 @@
 [![Downloads](https://img.shields.io/crates/d/teremock.svg)](https://crates.io/crates/teremock)
 [![Documentation](https://docs.rs/teremock/badge.svg)](https://docs.rs/teremock)
 [![CI](https://github.com/zerosixty/teremock/actions/workflows/ci.yml/badge.svg)](https://github.com/zerosixty/teremock/actions/workflows/ci.yml)
-[![MSRV](https://img.shields.io/badge/MSRV-1.83-blue)](https://blog.rust-lang.org/2024/11/28/Rust-1.83.0.html)
+[![MSRV](https://img.shields.io/badge/MSRV-1.89-blue)](https://blog.rust-lang.org/2025/08/07/Rust-1.89.0/)
 [![teloxide](https://img.shields.io/badge/teloxide-0.17-green)](https://github.com/teloxide/teloxide)
 [![License](https://img.shields.io/crates/l/teremock.svg)](LICENSE)
 
@@ -330,6 +330,16 @@ async fn test_with_database() {
     assert_eq!(saved.phrase, "hello");
 }
 ```
+
+## Logging
+
+teremock logs through the [`log`](https://crates.io/crates/log) crate and does not set up a logger itself. To see its logs and the logs of your bot in a test, initialize a logger at the start of the test, for example with [`env_logger`](https://crates.io/crates/env_logger):
+
+```rust
+let _ = env_logger::builder().is_test(true).try_init();
+```
+
+Then run the tests with `RUST_LOG=debug`.
 
 ## Acknowledgments
 

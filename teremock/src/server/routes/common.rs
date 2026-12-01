@@ -1,9 +1,14 @@
 //! Common helper functions for route handlers to reduce code duplication.
 
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::{
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        Mutex, MutexGuard, OnceLock, PoisonError,
+    },
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 use actix_web::{http::StatusCode, HttpResponse, ResponseError};
-use rand::distr::{Alphanumeric, SampleString};
 use teloxide::types::{
     FileId, FileUniqueId, InlineKeyboardMarkup, Message, ReplyMarkup, ReplyParameters, User,
 };
@@ -113,14 +118,42 @@ pub fn lock_state(state: &Mutex<State>) -> Result<MutexGuard<'_, State>, RouteEr
     })
 }
 
+/// Returns the next pseudo-random number.
+///
+/// Fake IDs and dice values only need to differ from each other, not to be unpredictable, so a
+/// SplitMix64 step over a process-wide counter, seeded once from the clock, replaces a random
+/// number generator crate.
+pub fn next_random() -> u64 {
+    static SEED: OnceLock<u64> = OnceLock::new();
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
+    let seed = *SEED.get_or_init(|| {
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |d| d.as_nanos() as u64)
+    });
+    let step = COUNTER.fetch_add(1, Ordering::Relaxed);
+    let mut z = seed.wrapping_add(step.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+
+/// Returns a pseudo-random string of ASCII letters and digits.
+pub fn random_alphanumeric(len: usize) -> String {
+    const CHARS: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    (0..len)
+        .map(|_| CHARS[(next_random() % CHARS.len() as u64) as usize] as char)
+        .collect()
+}
+
 /// Generates a random file ID with the standard length.
 pub fn generate_file_id() -> FileId {
-    FileId(Alphanumeric.sample_string(&mut rand::rng(), FILE_ID_LENGTH))
+    FileId(random_alphanumeric(FILE_ID_LENGTH))
 }
 
 /// Generates a random file unique ID with the standard length.
 pub fn generate_file_unique_id() -> FileUniqueId {
-    FileUniqueId(Alphanumeric.sample_string(&mut rand::rng(), FILE_UNIQUE_ID_LENGTH))
+    FileUniqueId(random_alphanumeric(FILE_UNIQUE_ID_LENGTH))
 }
 
 /// Generates both file ID and file unique ID as a tuple.

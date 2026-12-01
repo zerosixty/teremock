@@ -33,10 +33,7 @@ pub fn changeable_derive(input: TokenStream) -> TokenStream {
                     let type_path = match field_type {
                         syn::Type::Path(type_path) => type_path,
                         syn::Type::Group(ref type_group) => match type_group {
-                            TypeGroup {
-                                group_token: _,
-                                ref elem,
-                            } => {
+                            TypeGroup { ref elem, .. } => {
                                 if let syn::Type::Path(ref type_path) = **elem {
                                     type_path
                                 } else {
