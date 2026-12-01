@@ -24,7 +24,7 @@ jobs:
       new_version: ${{ steps.new.outputs.version }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Get current version
         id: current
@@ -79,7 +79,7 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           token: ${{ secrets.PAT_TOKEN }}
@@ -130,7 +130,7 @@ jobs:
           } >> $GITHUB_OUTPUT
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: teremock_macros/v${{ needs.validate.outputs.new_version }}
           name: teremock_macros v${{ needs.validate.outputs.new_version }}

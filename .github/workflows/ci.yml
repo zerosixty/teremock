@@ -21,6 +21,7 @@ jobs:
       - test
       - check-examples
       - fmt
+      - msrv
 
     steps:
       - name: Check whether the needed jobs succeeded or failed
@@ -32,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Cache
         uses: Swatinem/rust-cache@v2
@@ -42,6 +43,10 @@ jobs:
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
 
+      # Tests enable the features of dev-dependencies; this builds the library the way a bot gets it.
+      - name: Check the library alone
+        run: cargo check --workspace --lib
+
       - name: Run tests
         run: cargo test --workspace
 
@@ -49,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Cache
         uses: Swatinem/rust-cache@v2
@@ -64,8 +69,31 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check formatting
         run: cargo fmt --all -- --check
 
+  msrv:
+    name: MSRV (1.89)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust 1.89
+        run: rustup install 1.89 --profile minimal
+
+      # The latest versions of some dependencies need a newer Rust. Resolve the newest versions that
+      # support the rust-version of the workspace, as a user on the MSRV would get them.
+      - name: Resolve dependencies for the MSRV
+        run: cargo generate-lockfile
+        env:
+          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
+
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+
+      - run: cargo +1.89 check --workspace

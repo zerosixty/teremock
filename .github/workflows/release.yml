@@ -24,7 +24,7 @@ jobs:
       new_version: ${{ steps.new.outputs.version }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Get current version
         id: current
@@ -62,7 +62,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: cargo fmt --all -- --check
 
   validate:
@@ -70,7 +70,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Cache
         uses: Swatinem/rust-cache@v2
@@ -87,21 +87,28 @@ jobs:
         run: cargo publish --dry-run -p teremock
 
   msrv:
-    name: MSRV (1.83)
+    name: MSRV (1.89)
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Install Rust 1.83
-        run: rustup install 1.83 --profile minimal
+      - name: Install Rust 1.89
+        run: rustup install 1.89 --profile minimal
+
+      # The latest versions of some dependencies need a newer Rust. Resolve the newest versions that
+      # support the rust-version of the workspace, as a user on the MSRV would get them.
+      - name: Resolve dependencies for the MSRV
+        run: cargo generate-lockfile
+        env:
+          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
 
       - name: Cache
         uses: Swatinem/rust-cache@v2
         with:
           cache-on-failure: true
 
-      - run: cargo +1.83 check --workspace
+      - run: cargo +1.89 check --workspace
 
   release:
     name: Create Release
@@ -115,7 +122,7 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           token: ${{ secrets.PAT_TOKEN }}
@@ -172,7 +179,7 @@ jobs:
           } >> $GITHUB_OUTPUT
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ needs.calculate-version.outputs.new_version }}
           name: v${{ needs.calculate-version.outputs.new_version }}
