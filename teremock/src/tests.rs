@@ -166,6 +166,8 @@ pub enum AllCommands {
     #[command()]
     SetMyCommands,
     #[command()]
+    LeaveChat,
+    #[command()]
     Panic,
 }
 
@@ -395,6 +397,9 @@ async fn handler(
         AllCommands::ChatAction => {
             bot.send_chat_action(msg.chat.id, ChatAction::Typing)
                 .await?;
+        }
+        AllCommands::LeaveChat => {
+            bot.leave_chat(msg.chat.id).await?;
         }
         AllCommands::SetMessageReaction => {
             bot.set_message_reaction(msg.chat.id, msg.id)
@@ -1085,6 +1090,20 @@ async fn test_restrict() {
 
     assert_eq!(restricted_user.user_id, MockUser::ID);
     assert_eq!(restricted_user.permissions, ChatPermissions::empty());
+}
+
+#[tokio::test]
+async fn test_leave_chat() {
+    let chat = MockSupergroupChat::new().id(-100123).build();
+    let message = MockMessageText::new().text("/leavechat").chat(chat);
+    let mut bot = MockBot::new(message, get_schema()).await;
+
+    bot.dispatch().await;
+
+    let responses = bot.get_responses();
+    let left_chat = responses.left_chats.last().unwrap();
+
+    assert_eq!(left_chat.chat_id.id(), -100123);
 }
 
 #[tokio::test]

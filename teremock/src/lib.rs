@@ -95,6 +95,7 @@
 //! - /RestrictChatMember
 //! - /SetMessageReaction
 //! - /SetMyCommands
+//! - /LeaveChat
 //! - /GetMe
 //!
 //! ## Migration from teloxide_tests

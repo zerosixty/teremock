@@ -279,7 +279,7 @@ The dialogue state transitions happen naturally through your handler tree — no
 - `pinChatMessage`, `unpinChatMessage`, `unpinAllChatMessages`
 
 **Users & Moderation**
-- `banChatMember`, `unbanChatMember`, `restrictChatMember`
+- `banChatMember`, `unbanChatMember`, `restrictChatMember`, `leaveChat`
 
 **Callbacks & Commands**
 - `answerCallbackQuery`, `setMessageReaction`, `setMyCommands`
