@@ -11,6 +11,16 @@ use super::routes::{
     unpin_all_chat_messages::*, unpin_chat_message::*,
 };
 
+/// A request of a method that only answers `true` and has no field of its own in [`Responses`].
+#[derive(Clone, Debug)]
+pub struct AcknowledgedRequest {
+    /// The method name as it is in the URL, for example `SetWebhook`.
+    pub method: String,
+    /// The parameters. In a multipart request, as for `SetWebhook`, each value is a string and
+    /// uploaded files are not kept.
+    pub body: serde_json::Value,
+}
+
 #[derive(Clone, Debug)]
 pub struct SentMessageText {
     // For better syntax, this is a struct, not a tuple
@@ -311,4 +321,7 @@ pub struct Responses {
     pub set_my_commands: Vec<SetMyCommandsBody>,
     /// This has only the requests that were sent to the fake server to leave chats.
     pub left_chats: Vec<LeaveChatBody>,
+    /// The requests of every other method that answers `true`, such as `SetWebhook` or
+    /// `SetChatTitle`, in the order they came.
+    pub acknowledged_requests: Vec<AcknowledgedRequest>,
 }

@@ -168,6 +168,8 @@ pub enum AllCommands {
     #[command()]
     LeaveChat,
     #[command()]
+    Acknowledged,
+    #[command()]
     Panic,
 }
 
@@ -400,6 +402,16 @@ async fn handler(
         }
         AllCommands::LeaveChat => {
             bot.leave_chat(msg.chat.id).await?;
+        }
+        AllCommands::Acknowledged => {
+            bot.set_chat_title(msg.chat.id, "new title").await?;
+            bot.set_webhook("https://example.com/hook".parse()?).await?;
+            bot.delete_webhook().await?;
+            bot.log_out().await?;
+            // It returns a chat, not `true`, so the server must not acknowledge it.
+            let error = bot.get_chat(msg.chat.id).await.unwrap_err();
+            assert!(matches!(error, teloxide::RequestError::Api(_)));
+            assert!(error.to_string().contains("GetChat"));
         }
         AllCommands::SetMessageReaction => {
             bot.set_message_reaction(msg.chat.id, msg.id)
@@ -1104,6 +1116,25 @@ async fn test_leave_chat() {
     let left_chat = responses.left_chats.last().unwrap();
 
     assert_eq!(left_chat.chat_id.id(), -100123);
+}
+
+#[tokio::test]
+async fn test_acknowledged_methods() {
+    let mut bot = MockBot::new(MockMessageText::new().text("/acknowledged"), get_schema()).await;
+
+    bot.dispatch().await;
+
+    let responses = bot.get_responses();
+    let requests = &responses.acknowledged_requests;
+    let methods: Vec<&str> = requests.iter().map(|r| r.method.as_str()).collect();
+
+    assert_eq!(
+        methods,
+        ["SetChatTitle", "SetWebhook", "DeleteWebhook", "LogOut"]
+    );
+    assert_eq!(requests[0].body["title"], "new title");
+    // SetWebhook is a multipart request.
+    assert_eq!(requests[1].body["url"], "https://example.com/hook");
 }
 
 #[tokio::test]

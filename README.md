@@ -287,6 +287,12 @@ The dialogue state transitions happen naturally through your handler tree — no
 **Files & Bot Info**
 - `getFile`, `getMe`, `getUpdates`, `getWebhookInfo`
 
+**Everything that only returns `True`**
+- Every other method that returns `True`, such as `setWebhook`, `deleteWebhook` or `setChatTitle`,
+  answers `true`. The requests are in `Responses::acknowledged_requests`.
+
+A method that is not supported fails at once with an error that names it.
+
 </details>
 
 ## Examples

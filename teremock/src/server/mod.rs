@@ -8,13 +8,13 @@ use std::{
 };
 
 use actix_web::{
-    web::{self, get, post, scope, Data, ServiceConfig},
-    App, HttpResponse, HttpServer, Responder,
+    web::{get, post, scope, Data, ServiceConfig},
+    App, HttpServer,
 };
 pub use responses::*;
 use routes::{
-    answer_callback_query::*, ban_chat_member::*, copy_message::*, delete_message::*,
-    delete_messages::*, download_file::download_file, edit_message_caption::*,
+    acknowledge::acknowledge, answer_callback_query::*, ban_chat_member::*, copy_message::*,
+    delete_message::*, delete_messages::*, download_file::download_file, edit_message_caption::*,
     edit_message_reply_markup::*, edit_message_text::*, forward_message::*, get_file::*, get_me::*,
     get_updates::*, get_webhook_info::*, leave_chat::*, pin_chat_message::*,
     restrict_chat_member::*, send_animation::*, send_audio::*, send_chat_action::*,
@@ -205,9 +205,5 @@ fn set_bot_routes(cfg: &mut ServiceConfig) {
         .route("/SetMessageReaction", post().to(set_message_reaction))
         .route("/SetMyCommands", post().to(set_my_commands))
         .route("/LeaveChat", post().to(leave_chat))
-        .route("/{unknown_endpoint}", post().to(unknown_endpoint));
-}
-
-async fn unknown_endpoint(path: web::Path<(String, String)>) -> impl Responder {
-    HttpResponse::InternalServerError().message_body(format!("Endpoint \"{}\" is not yet implemented! Please make an issue to https://github.com/LasterAlex/teloxide_tests/issues/new?assignees=&labels=no+endpoint&projects=&template=add-endpoint-template.md&title=", path.1))
+        .route("/{method}", post().to(acknowledge));
 }
