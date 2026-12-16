@@ -3,13 +3,23 @@ use teloxide::types::{Message, MessageId};
 use super::routes::{
     answer_callback_query::*, ban_chat_member::*, copy_message::*, delete_message::*,
     edit_message_caption::*, edit_message_reply_markup::*, edit_message_text::*,
-    forward_message::*, pin_chat_message::*, restrict_chat_member::*, send_animation::*,
-    send_audio::*, send_chat_action::*, send_contact::*, send_dice::*, send_document::*,
-    send_invoice::*, send_location::*, send_media_group::*, send_message::*, send_photo::*,
-    send_poll::*, send_sticker::*, send_venue::*, send_video::*, send_video_note::*, send_voice::*,
-    set_message_reaction::*, set_my_commands::*, unban_chat_member::*, unpin_all_chat_messages::*,
-    unpin_chat_message::*,
+    forward_message::*, leave_chat::*, pin_chat_message::*, restrict_chat_member::*,
+    send_animation::*, send_audio::*, send_chat_action::*, send_contact::*, send_dice::*,
+    send_document::*, send_invoice::*, send_location::*, send_media_group::*, send_message::*,
+    send_photo::*, send_poll::*, send_sticker::*, send_venue::*, send_video::*, send_video_note::*,
+    send_voice::*, set_message_reaction::*, set_my_commands::*, unban_chat_member::*,
+    unpin_all_chat_messages::*, unpin_chat_message::*,
 };
+
+/// A request of a method that only answers `true` and has no field of its own in [`Responses`].
+#[derive(Clone, Debug)]
+pub struct AcknowledgedRequest {
+    /// The method name as it is in the URL, for example `SetWebhook`.
+    pub method: String,
+    /// The parameters. In a multipart request, as for `SetWebhook`, each value is a string and
+    /// uploaded files are not kept.
+    pub body: serde_json::Value,
+}
 
 #[derive(Clone, Debug)]
 pub struct SentMessageText {
@@ -309,4 +319,9 @@ pub struct Responses {
     /// Telegram doesn't return anything, because there isn't anything to return, so there is no
     /// `.message` field.
     pub set_my_commands: Vec<SetMyCommandsBody>,
+    /// This has only the requests that were sent to the fake server to leave chats.
+    pub left_chats: Vec<LeaveChatBody>,
+    /// The requests of every other method that answers `true`, such as `SetWebhook` or
+    /// `SetChatTitle`, in the order they came.
+    pub acknowledged_requests: Vec<AcknowledgedRequest>,
 }

@@ -48,7 +48,7 @@ cargo fmt -- --check # Check formatting without changes
 - Fake IDs and dice values come from `next_random` in `teremock/src/server/routes/common.rs`, not from a random number crate
 - Keep the dependency tree small: every bot that uses teremock builds it. Disable default features you do not use, and do not add a crate for what a few lines do
 - Routes are in `teremock/src/server/routes/`
-- Each Telegram API method gets its own route module
+- Each Telegram API method gets its own route module. A method that only returns `True` and changes nothing on the fake server needs no module: add its name to `ACKNOWLEDGED_METHODS` in `routes/acknowledge.rs`
 - State management in `teremock/src/state.rs`
 
 ## Versioning

@@ -11,6 +11,7 @@ use teloxide::{
 
 use crate::dataset::{MockPrivateChat, MockSupergroupChat};
 
+pub mod acknowledge;
 pub mod answer_callback_query;
 pub mod ban_chat_member;
 pub mod common;
@@ -26,6 +27,7 @@ pub mod get_file;
 pub mod get_me;
 pub mod get_updates;
 pub mod get_webhook_info;
+pub mod leave_chat;
 pub mod pin_chat_message;
 pub mod restrict_chat_member;
 pub mod send_animation;

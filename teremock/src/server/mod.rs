@@ -8,20 +8,20 @@ use std::{
 };
 
 use actix_web::{
-    web::{self, get, post, scope, Data, ServiceConfig},
-    App, HttpResponse, HttpServer, Responder,
+    web::{get, post, scope, Data, ServiceConfig},
+    App, HttpServer,
 };
 pub use responses::*;
 use routes::{
-    answer_callback_query::*, ban_chat_member::*, copy_message::*, delete_message::*,
-    delete_messages::*, download_file::download_file, edit_message_caption::*,
+    acknowledge::acknowledge, answer_callback_query::*, ban_chat_member::*, copy_message::*,
+    delete_message::*, delete_messages::*, download_file::download_file, edit_message_caption::*,
     edit_message_reply_markup::*, edit_message_text::*, forward_message::*, get_file::*, get_me::*,
-    get_updates::*, get_webhook_info::*, pin_chat_message::*, restrict_chat_member::*,
-    send_animation::*, send_audio::*, send_chat_action::*, send_contact::*, send_dice::*,
-    send_document::*, send_invoice::*, send_location::*, send_media_group::*, send_message::*,
-    send_photo::*, send_poll::*, send_sticker::*, send_venue::*, send_video::*, send_video_note::*,
-    send_voice::*, set_message_reaction::*, set_my_commands::*, unban_chat_member::*,
-    unpin_all_chat_messages::*, unpin_chat_message::*,
+    get_updates::*, get_webhook_info::*, leave_chat::*, pin_chat_message::*,
+    restrict_chat_member::*, send_animation::*, send_audio::*, send_chat_action::*,
+    send_contact::*, send_dice::*, send_document::*, send_invoice::*, send_location::*,
+    send_media_group::*, send_message::*, send_photo::*, send_poll::*, send_sticker::*,
+    send_venue::*, send_video::*, send_video_note::*, send_voice::*, set_message_reaction::*,
+    set_my_commands::*, unban_chat_member::*, unpin_all_chat_messages::*, unpin_chat_message::*,
 };
 pub use routes::{
     copy_message::CopyMessageBody, delete_message::DeleteMessageBody,
@@ -204,9 +204,6 @@ fn set_bot_routes(cfg: &mut ServiceConfig) {
         .route("/RestrictChatMember", post().to(restrict_chat_member))
         .route("/SetMessageReaction", post().to(set_message_reaction))
         .route("/SetMyCommands", post().to(set_my_commands))
-        .route("/{unknown_endpoint}", post().to(unknown_endpoint));
-}
-
-async fn unknown_endpoint(path: web::Path<(String, String)>) -> impl Responder {
-    HttpResponse::InternalServerError().message_body(format!("Endpoint \"{}\" is not yet implemented! Please make an issue to https://github.com/LasterAlex/teloxide_tests/issues/new?assignees=&labels=no+endpoint&projects=&template=add-endpoint-template.md&title=", path.1))
+        .route("/LeaveChat", post().to(leave_chat))
+        .route("/{method}", post().to(acknowledge));
 }

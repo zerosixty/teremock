@@ -95,6 +95,11 @@
 //! - /RestrictChatMember
 //! - /SetMessageReaction
 //! - /SetMyCommands
+//! - /LeaveChat
+//! - Every other method that returns `True`, such as /SetWebhook or /SetChatTitle: the requests are
+//!   in `Responses::acknowledged_requests`
+//!
+//! A method that is not supported fails at once with an error that names it.
 //! - /GetMe
 //!
 //! ## Migration from teloxide_tests

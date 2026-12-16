@@ -166,6 +166,10 @@ pub enum AllCommands {
     #[command()]
     SetMyCommands,
     #[command()]
+    LeaveChat,
+    #[command()]
+    Acknowledged,
+    #[command()]
     Panic,
 }
 
@@ -395,6 +399,19 @@ async fn handler(
         AllCommands::ChatAction => {
             bot.send_chat_action(msg.chat.id, ChatAction::Typing)
                 .await?;
+        }
+        AllCommands::LeaveChat => {
+            bot.leave_chat(msg.chat.id).await?;
+        }
+        AllCommands::Acknowledged => {
+            bot.set_chat_title(msg.chat.id, "new title").await?;
+            bot.set_webhook("https://example.com/hook".parse()?).await?;
+            bot.delete_webhook().await?;
+            bot.log_out().await?;
+            // It returns a chat, not `true`, so the server must not acknowledge it.
+            let error = bot.get_chat(msg.chat.id).await.unwrap_err();
+            assert!(matches!(error, teloxide::RequestError::Api(_)));
+            assert!(error.to_string().contains("GetChat"));
         }
         AllCommands::SetMessageReaction => {
             bot.set_message_reaction(msg.chat.id, msg.id)
@@ -1085,6 +1102,39 @@ async fn test_restrict() {
 
     assert_eq!(restricted_user.user_id, MockUser::ID);
     assert_eq!(restricted_user.permissions, ChatPermissions::empty());
+}
+
+#[tokio::test]
+async fn test_leave_chat() {
+    let chat = MockSupergroupChat::new().id(-100123).build();
+    let message = MockMessageText::new().text("/leavechat").chat(chat);
+    let mut bot = MockBot::new(message, get_schema()).await;
+
+    bot.dispatch().await;
+
+    let responses = bot.get_responses();
+    let left_chat = responses.left_chats.last().unwrap();
+
+    assert_eq!(left_chat.chat_id.id(), -100123);
+}
+
+#[tokio::test]
+async fn test_acknowledged_methods() {
+    let mut bot = MockBot::new(MockMessageText::new().text("/acknowledged"), get_schema()).await;
+
+    bot.dispatch().await;
+
+    let responses = bot.get_responses();
+    let requests = &responses.acknowledged_requests;
+    let methods: Vec<&str> = requests.iter().map(|r| r.method.as_str()).collect();
+
+    assert_eq!(
+        methods,
+        ["SetChatTitle", "SetWebhook", "DeleteWebhook", "LogOut"]
+    );
+    assert_eq!(requests[0].body["title"], "new title");
+    // SetWebhook is a multipart request.
+    assert_eq!(requests[1].body["url"], "https://example.com/hook");
 }
 
 #[tokio::test]
